@@ -15,15 +15,13 @@ Focus lets users create an account, sign in, and manage personal tasks with desc
 - Responsive UI for desktop and mobile
 - Version-controlled database schema managed with Alembic
 - Interactive API documentation via Swagger UI
-- Redis-backed caching and session-related application data
 - Full automated test suite covering API, authentication, database and frontend integration
-- Docker Compose setup with PostgreSQL and Redis
+- Docker Compose setup with PostgreSQL
 
 ## Tech Stack
 
 - **Backend:** Python 3.13, FastAPI, Uvicorn
 - **Database:** PostgreSQL 15
-- **Cache and fast data store:** Redis 7
 - **ORM:** SQLAlchemy 2 with async sessions
 - **Authentication:** JWT, bcrypt
 - **Frontend:** HTML, CSS and vanilla JavaScript
@@ -65,7 +63,6 @@ Create a `.env` file in the project root:
 
 ```env
 DATABASE_URL=postgresql+asyncpg://postgres:root@db:5432/postgres
-REDIS_URL=redis://redis:6379/0
 SECRET_KEY=replace-this-with-a-long-random-secret
 ```
 
@@ -95,7 +92,7 @@ To stop the services and remove the database volume:
 docker compose down -v
 ```
 
-The Docker Compose environment starts PostgreSQL and Redis together with the application. Redis is used for low-latency caching and temporary application data, while PostgreSQL remains the primary persistent data store.
+The Docker Compose environment starts PostgreSQL, remains the primary persistent data store.
 
 ## Local Development
 
@@ -104,7 +101,7 @@ The Docker Compose environment starts PostgreSQL and Redis together with the app
 - Python 3.13+
 - Poetry
 - PostgreSQL 15+
-- Redis 7+
+
 
 ### Installation
 
@@ -118,7 +115,6 @@ Set the environment variables for a locally running PostgreSQL instance:
 
 ```env
 DATABASE_URL=postgresql+asyncpg://postgres:root@localhost:5432/postgres
-REDIS_URL=redis://localhost:6379/0
 SECRET_KEY=replace-this-with-a-long-random-secret
 ```
 
@@ -245,71 +241,3 @@ docker compose exec app alembic upgrade head
 - Use a strong database password in production.
 - The default Docker credentials are intended for local development only.
 - JWT access tokens are valid for 90 minutes.
-
-## Redis
-
-Redis is configured as the application's fast in-memory data store. It is used for cacheable and short-lived data, helping reduce repeated database reads and keep frequently accessed application data responsive.
-
-The application expects the following environment variable:
-
-```env
-REDIS_URL=redis://localhost:6379/0
-```
-
-When running with Docker Compose, use `redis` as the hostname:
-
-```env
-REDIS_URL=redis://redis:6379/0
-```
-
-Redis data is intentionally treated as temporary. PostgreSQL remains the source of truth for users, tasks and tags, so removing the Redis volume does not remove the application's persistent data.
-
-## Testing
-
-The project includes a complete automated test suite for the main application layers:
-
-- authentication, registration and JWT authorization;
-- todo creation, retrieval, update and deletion;
-- user data isolation;
-- validation and error responses;
-- PostgreSQL persistence and SQLAlchemy relationships;
-- Redis-backed cache behavior;
-- frontend/API integration flows.
-
-Run the complete test suite with:
-
-```bash
-poetry run pytest
-```
-
-Run it with detailed output:
-
-```bash
-poetry run pytest -v
-```
-
-Run tests inside the Docker environment:
-
-```bash
-docker compose run --rm app poetry run pytest
-```
-
-The test suite should be run before opening a pull request or deploying a new version.
-
-## Development Checks
-
-Check Python syntax:
-
-```bash
-python -m compileall -q main.py routers
-```
-
-Check modified files for whitespace errors:
-
-```bash
-git diff --check
-```
-
-## License
-
-No license has been specified for this project yet.
